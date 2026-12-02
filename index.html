@@ -3,41 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PilihCerdas · Produk di video</title>
+<title>PilihCerdas · Katalog produk dari video</title>
+<meta name="description" content="Produk Shopee pilihan dari video PilihCerdas. Cari nomor yang disebut di video.">
 <style>
-  :root { --bg: #fff8f2; --card: #ffffff; --text: #1d1d1f; --muted: #6b6b6b; --accent: #ee4d2d; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #141414; --card: #1f1f1f; --text: #f2f2f2; --muted: #a0a0a0; } }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, system-ui, sans-serif; }
-  main { max-width: 480px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  p.sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
-  a.item { display: flex; gap: 12px; align-items: center; background: var(--card); color: var(--text); text-decoration: none;
-           border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .num { flex: none; min-width: 44px; height: 44px; border-radius: 10px; background: var(--accent); color: #fff;
-         font-weight: 700; display: flex; align-items: center; justify-content: center; }
-  .name { flex: 1; font-size: 15px; line-height: 1.3; }
-  footer { color: var(--muted); font-size: 12px; margin-top: 24px; }
+  :root { --bg: #f5f5f7; --card: #fff; --text: #1d1d1f; --muted: #6e6e73; --accent: #ee4d2d; --accent-2: #ff7a45; --line: #e8e8ed; --star: #f5a623; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111113; --card: #1c1c1f; --text: #f2f2f7; --muted: #a1a1a8; --line: #2c2c31; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { background: linear-gradient(135deg, var(--accent-2), var(--accent) 55%, #d7266b); color: #fff; padding: 28px 16px 56px; text-align: center; }
+  header img { width: 76px; height: 76px; border-radius: 50%; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  header h1 { margin: 10px 0 4px; font-size: 22px; letter-spacing: -.3px; }
+  header p { margin: 0; font-size: 14px; opacity: .92; }
+  .search { position: sticky; top: 0; z-index: 5; max-width: 720px; margin: -30px auto 0; padding: 0 16px; }
+  .search input { width: 100%; font-size: 16px; padding: 14px 16px 14px 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E") no-repeat 14px center; color: var(--text); box-shadow: 0 8px 24px rgba(0,0,0,.08); outline: none; }
+  .search input:focus { border-color: var(--accent); }
+  main { max-width: 720px; margin: 0 auto; padding: 18px 16px 40px; }
+  .count { color: var(--muted); font-size: 13px; margin: 0 2px 10px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .card { display: flex; flex-direction: column; background: var(--card); border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: transform .15s ease, box-shadow .15s ease; }
+  .card:active, .card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.12); }
+  .card.hit { outline: 3px solid var(--accent); }
+  .thumb { position: relative; aspect-ratio: 1 / 1; background: #fff; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 40px; background: var(--line); }
+  .num { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff; font-weight: 800; font-size: 15px; padding: 4px 10px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .body { padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .name { font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
+  .price { color: var(--accent); font-weight: 800; font-size: 17px; }
+  .meta { color: var(--muted); font-size: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .meta .star { color: var(--star); }
+  .buy { margin-top: auto; text-align: center; background: var(--accent); color: #fff; font-weight: 700; font-size: 13.5px; padding: 9px 8px; border-radius: 10px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; display: none; }
+  footer { max-width: 720px; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: 12px; line-height: 1.5; text-align: center; }
 </style>
 </head>
 <body>
-<main>
+<header>
+  <img src="logo.jpg" alt="PilihCerdas">
   <h1>PilihCerdas</h1>
-  <p class="sub">Cari nomor yang disebut di video, lalu ketuk produknya.</p>
+  <p>Produk Shopee pilihan dari video kami. Cari nomor yang disebut di video 👇</p>
+</header>
+<div class="search"><input id="q" type="search" inputmode="search" placeholder="Cari nomor (mis. 2) atau nama produk" aria-label="Cari produk" autocomplete="off"></div>
+<main>
+  <p class="count" id="count">3 produk</p>
+  <div class="grid" id="grid">
   
-  <a class="item" href="https://s.shopee.co.id/6VPsncCiEO" rel="nofollow sponsored noopener" target="_blank">
-    <span class="num">#3</span><span class="name">AIDA - Bergo Instan Rayon Mima Bergo Olahraga Non Pet Bahan Kaos Rayon Size M</span>
-  </a>
+    <a class="card" id="p3" data-num="3" data-name="aida - bergo instan rayon mima bergo olahraga non pet bahan kaos rayon size m" href="https://s.shopee.co.id/6VPsncCiEO" rel="nofollow sponsored noopener" target="_blank">
+      <div class="thumb">
+        <img src="img/p7.jpg" alt="AIDA - Bergo Instan Rayon Mima Bergo Olahraga Non Pet Bahan Kaos Rayon Size M" loading="lazy">
+        <span class="num">#3</span>
+      </div>
+      <div class="body">
+        <div class="name">AIDA - Bergo Instan Rayon Mima Bergo Olahraga Non Pet Bahan Kaos Rayon Size M</div>
+        <div class="price">Rp20.963</div>
+        <div class="meta">
+          <span><span class="star">★</span> 4.8</span>
+          <span>3RB+ terjual</span>
+        </div>
+        <span class="buy">Beli di Shopee</span>
+      </div>
+    </a>
   
-  <a class="item" href="https://s.shopee.co.id/3VmHE6nQow" rel="nofollow sponsored noopener" target="_blank">
-    <span class="num">#2</span><span class="name">Rak Troli Dapur 4 Susun Serbaguna Beroda Rak Penyimpanan Portable Organize Kamar Mandi</span>
-  </a>
+    <a class="card" id="p2" data-num="2" data-name="rak troli dapur 4 susun serbaguna beroda rak penyimpanan portable organize kamar mandi" href="https://s.shopee.co.id/3VmHE6nQow" rel="nofollow sponsored noopener" target="_blank">
+      <div class="thumb">
+        <img src="img/p8.jpg" alt="Rak Troli Dapur 4 Susun Serbaguna Beroda Rak Penyimpanan Portable Organize Kamar Mandi" loading="lazy">
+        <span class="num">#2</span>
+      </div>
+      <div class="body">
+        <div class="name">Rak Troli Dapur 4 Susun Serbaguna Beroda Rak Penyimpanan Portable Organize Kamar Mandi</div>
+        <div class="price">Rp13.900</div>
+        <div class="meta">
+          <span><span class="star">★</span> 4.9</span>
+          <span>10RB+ terjual</span>
+        </div>
+        <span class="buy">Beli di Shopee</span>
+      </div>
+    </a>
   
-  <a class="item" href="https://s.shopee.co.id/5AuVD7nrpv" rel="nofollow sponsored noopener" target="_blank">
-    <span class="num">#1</span><span class="name">(Buy 1 Get 1) Scarlite Perfume Unisex 30ml</span>
-  </a>
+    <a class="card" id="p1" data-num="1" data-name="(buy 1 get 1) scarlite perfume unisex 30ml" href="https://s.shopee.co.id/5AuVD7nrpv" rel="nofollow sponsored noopener" target="_blank">
+      <div class="thumb">
+        <img src="img/p1.jpg" alt="(Buy 1 Get 1) Scarlite Perfume Unisex 30ml" loading="lazy">
+        <span class="num">#1</span>
+      </div>
+      <div class="body">
+        <div class="name">(Buy 1 Get 1) Scarlite Perfume Unisex 30ml</div>
+        <div class="price">Rp12.999</div>
+        <div class="meta">
+          <span><span class="star">★</span> 4.2</span>
+          <span>10RB+ terjual</span>
+        </div>
+        <span class="buy">Beli di Shopee</span>
+      </div>
+    </a>
   
-  
-  <footer>Link affiliate Shopee. Harga bisa berubah, cek di halaman produk.</footer>
+  </div>
+  <p class="empty" id="empty">Produk tidak ditemukan. Coba nomor lain.</p>
 </main>
+<footer>Link di halaman ini adalah link affiliate Shopee: kami mendapat komisi kecil tanpa biaya tambahan untukmu. Harga dan stok bisa berubah, cek di Shopee sebelum membeli.</footer>
+<script>
+(() => {
+  const q = document.getElementById('q'), cards = [...document.querySelectorAll('.card')];
+  const count = document.getElementById('count'), empty = document.getElementById('empty');
+  const apply = () => {
+    const v = q.value.trim().toLowerCase().replace(/^#/, '');
+    let shown = 0;
+    cards.forEach(c => {
+      const hit = !v || (/^\d+$/.test(v) ? c.dataset.num === v : c.dataset.name.includes(v));
+      c.style.display = hit ? '' : 'none';
+      c.classList.toggle('hit', !!v && hit && /^\d+$/.test(v));
+      if (hit) shown++;
+    });
+    count.textContent = shown + ' produk';
+    empty.style.display = shown ? 'none' : 'block';
+  };
+  q.addEventListener('input', apply);
+  // Deep link: .../#2 opens straight on product 2.
+  const h = location.hash.replace('#', '');
+  if (/^\d+$/.test(h)) { q.value = h; apply(); }
+})();
+</script>
 </body>
 </html>
